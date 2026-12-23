@@ -34,7 +34,13 @@ COLORS = {
 }
 
 # ── Season ────────────────────────────────────────────────────────
-SEASON = 2026
+# Works itself out: last season stays up all winter as the final page, and the
+# new one takes over on March 25, about when the regular season opens. The
+# fetchers keep the old file until there are real games to show. To force a
+# year, set EDGAR_SEASON.
+from datetime import date as _date
+_t = _date.today()
+SEASON = int(os.environ.get("EDGAR_SEASON") or (_t.year if (_t.month, _t.day) >= (3, 25) else _t.year - 1))
 
 # ── Output paths (always relative to project root) ───────────────
 DATA_DIR  = os.path.join(_HERE, "data", "cache")

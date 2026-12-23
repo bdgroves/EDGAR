@@ -236,7 +236,7 @@
       <span class="logo-sub">Early Data &amp; Game Analytics Report</span>
     </div>
     <div class="header-meta">
-      <div><span class="season-badge">2026 SEASON</span></div>
+      <div><span class="season-badge"><span class="yr">2026</span> SEASON</span></div>
       <div id="last-updated">Loading...</div>
       <div>bdgroves.github.io/EDGAR</div>
     </div>
@@ -256,12 +256,12 @@
 
     <div class="panel active" id="panel-standings">
       <div class="section-title" id="season-title">AL West</div>
-      <div class="section-subtitle" id="season-subtitle">Division standings · 2026 season</div>
+      <div class="section-subtitle" id="season-subtitle">Division standings · <span class="yr">2026</span> season</div>
 
       <div class="card final-card" id="final-card" hidden>
         <div class="final-grid">
           <div>
-            <div class="final-kicker">2026 · Final</div>
+            <div class="final-kicker"><span class="yr">2026</span> · Final</div>
             <div class="final-record" id="final-record">—</div>
             <div class="final-line" id="final-line"></div>
           </div>
@@ -330,7 +330,7 @@
       <div class="section-subtitle">AVG · OBP · SLG · OPS · HR · RBI · R · SB · and more</div>
       <div class="grid-4" id="team-bat-cards"><div class="loading" style="grid-column:span 4">Loading team totals...</div></div>
       <div class="card">
-        <div class="card-title">Everyone who batted for Seattle — 2026</div>
+        <div class="card-title">Everyone who batted for Seattle — <span class="yr">2026</span></div>
         <div class="card-note">Mariners games only, including players traded or sent down during the season. Click a column to sort.</div>
         <div style="overflow-x:auto">
           <table class="data-table" id="bat-table">
@@ -346,7 +346,7 @@
       <div class="section-subtitle">ERA · WHIP · W-L · K · BB · HR · SV · HLD</div>
       <div class="grid-4" id="team-pitch-cards"><div class="loading" style="grid-column:span 4">Loading team totals...</div></div>
       <div class="card">
-        <div class="card-title">Everyone who pitched for Seattle — 2026</div>
+        <div class="card-title">Everyone who pitched for Seattle — <span class="yr">2026</span></div>
         <div class="card-note">Mariners games only. Starters are pitchers who started at least half their games. Click a column to sort.</div>
         <div style="overflow-x:auto">
           <table class="data-table" id="pitch-table">
@@ -451,7 +451,7 @@
         <div id="prospect-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.75rem"><div class="loading">Loading...</div></div>
       </div>
       <div class="card">
-        <div class="card-title">🏏 Rainiers Batting — 2026 Season</div>
+        <div class="card-title">🏏 Rainiers Batting — <span class="yr">2026</span> Season</div>
         <div style="overflow-x:auto">
           <table class="data-table">
             <thead><tr><th>Player</th><th>Pos</th><th class="num">PA</th><th class="num">AB</th><th class="num">AVG</th><th class="num">OBP</th><th class="num">SLG</th><th class="num">OPS</th><th class="num">H</th><th class="num">2B</th><th class="num">3B</th><th class="num">HR</th><th class="num">RBI</th><th class="num">R</th><th class="num">SB</th><th class="num">BB</th><th class="num">SO</th></tr></thead>
@@ -460,7 +460,7 @@
         </div>
       </div>
       <div class="card">
-        <div class="card-title">⚾ Rainiers Pitching — 2026 Season</div>
+        <div class="card-title">⚾ Rainiers Pitching — <span class="yr">2026</span> Season</div>
         <div style="overflow-x:auto">
           <table class="data-table">
             <thead><tr><th>Player</th><th>Role</th><th class="num">W</th><th class="num">L</th><th class="num">ERA</th><th class="num">G</th><th class="num">GS</th><th class="num">SV</th><th class="num">IP</th><th class="num">H</th><th class="num">ER</th><th class="num">BB</th><th class="num">SO</th><th class="num">HR</th><th class="num">WHIP</th><th class="num">K/9</th></tr></thead>
@@ -546,6 +546,7 @@
       const data = await loadJSON('assets/data/standings.json');
       if (!data) return;
       STANDINGS = data;
+      document.querySelectorAll('.yr').forEach(e => { e.textContent = data.season; });
       document.getElementById('last-updated').textContent = 'Updated: ' + data.updated;
       const sea = data.al_west.find(t => t.id === 136 || t.abbrev === 'SEA');
 
@@ -595,7 +596,7 @@
         document.body.classList.add('season-final');
         document.querySelector('.season-badge').textContent = `${data.season} · FINAL`;
         document.getElementById('nav-season').textContent = 'Season';
-        document.getElementById('season-title').textContent = 'The 2026 Season';
+        document.getElementById('season-title').textContent = `The ${data.season} Season`;
         document.getElementById('season-subtitle').textContent = 'Final · 162 games · AL West';
         document.getElementById('today-title').textContent = '⚾ Today in the postseason';
         const lead = data.al_west[0];
@@ -636,7 +637,7 @@
       ].map(([k, v]) => `<div class="split"><div class="split-v">${v}</div><div class="split-k">${k}</div></div>`).join('');
       document.getElementById('season-note').textContent =
         `The Mariners peaked at ${sign(sp.high_water)} on ${mdate(sp.high_water_date)} and bottomed out at ${sign(sp.low_water)} on ${mdate(sp.low_water_date)}. ` +
-        `They finished ${sign(last.over500)}. Hover any game for the score.`;
+        `${STANDINGS && !STANDINGS.final ? 'They are at' : 'They finished'} ${sign(last.over500)}. Hover any game for the score.`;
     }
 
     function svgEl(w, h, inner, label) {
@@ -1015,7 +1016,7 @@
         pgEl.innerHTML = data.prospect_watch.map(name => {
           const player = allPlayers.find(p => p.name && p.name.toLowerCase() === name.toLowerCase());
           const mlb = (window.SEA_PLAYERS || []).find(p => p.name.toLowerCase() === name.toLowerCase());
-          let statsLine = `<div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-top:6px">${mlb ? 'Spent 2026 in Seattle — see the Batting and Pitching tabs' : 'No Triple-A stats in 2026'}</div>`;
+          let statsLine = `<div style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-top:6px">${mlb ? `Spent ${STANDINGS?.season ?? 'the season'} in Seattle — see the Batting and Pitching tabs` : `No Triple-A stats in ${STANDINGS?.season ?? 'this season'}`}</div>`;
 
           if (player && player.avg != null) {
             statsLine = `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:8px;font-family:var(--font-mono)">
@@ -1265,8 +1266,7 @@
     fetchRainiersToday();
     setInterval(fetchRainiersToday, 30000);
 
-    renderStandings();
-    renderSeason();
+    renderStandings().finally(renderSeason);   // the season note needs to know if it's final
     renderHealth();
     renderBatting().then(renderRainiers);
     renderPitching();
